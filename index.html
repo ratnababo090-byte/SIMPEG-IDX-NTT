@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPEG IDX NTT - Sistem Informasi Kepegawaian PT Bursa Efek Indonesia</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- jsPDF & jsPDF-AutoTable CDN untuk Ekspor PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            idx: {
+              navy: '#0A2540',
+              blue: '#00529B',
+              light: '#EBF5FF',
+              gold: '#D4AF37',
+              goldHover: '#B5952F',
+              red: '#C8102E'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FA;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <section id="login-view" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-idx-navy via-idx-blue to-slate-900 p-4">
+    <div class="w-full max-w-md glass-card rounded-2xl shadow-2xl overflow-hidden border border-white/20">
+      <!-- Header Login -->
+      <div class="bg-idx-navy p-8 text-center relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-idx-gold/10 rounded-full blur-xl"></div>
+        <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-400/10 rounded-full blur-xl"></div>
+        
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/10 border border-white/20 mb-4 shadow-inner">
+          <i data-lucide="bar-chart-3" class="w-8 h-8 text-idx-gold"></i>
+        </div>
+        <h1 class="text-xl font-extrabold text-white tracking-wide">PT BURSA EFEK INDONESIA</h1>
+        <p class="text-xs font-semibold text-idx-gold tracking-widest uppercase mt-1">Kantor Perwakilan Nusa Tenggara Timur</p>
+        <p class="text-xs text-slate-300 mt-3">Sistem Informasi Manajemen Kepegawaian (SIMPEG)</p>
+      </div>
+
+      <!-- Form Login -->
+      <div class="p-8">
+        <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Username atau Password salah! Silakan gunakan akun demo.</span>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Username / NIP Admin</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="username" required placeholder="Masukkan username"
+                class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue focus:border-transparent transition" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="password" id="password" required placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue focus:border-transparent transition" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col gap-2.5">
+            <button type="submit"
+              class="w-full bg-idx-blue hover:bg-idx-navy text-white font-semibold py-2.5 px-4 rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Masuk ke Dashboard</span>
+            </button>
+            
+            <button type="button" onclick="fillDemoCredentials()"
+              class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs border border-slate-200">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-idx-gold"></i>
+              <span>Isi Otomatis Akun Demo (admin / idxntt2026)</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+          <p class="text-[11px] text-slate-400">Jl. Frans Seda No. 88, Fatululi, Kec. Oebobo, Kota Kupang, NTT</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DASHBOARD UTAMA ==================== -->
+  <section id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    
+    <!-- Top Navbar -->
+    <header class="bg-idx-navy text-white sticky top-0 z-30 shadow-md border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-idx-blue flex items-center justify-center border border-white/15 shadow">
+            <i data-lucide="trending-up" class="w-5 h-5 text-idx-gold"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm sm:text-base tracking-tight">IDX NUSA TENGGARA TIMUR</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-idx-gold/20 text-idx-gold rounded-full border border-idx-gold/30">KP KUPANG</span>
+            </div>
+            <p class="text-[11px] text-slate-300">Sistem Informasi Kepegawaian PT Bursa Efek Indonesia</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:flex items-center gap-2 text-right mr-2">
+            <div>
+              <p class="text-xs font-semibold text-white">Administrator SDM</p>
+              <p class="text-[10px] text-emerald-400 flex items-center justify-end gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Online • Cloud Ready
+              </p>
+            </div>
+          </div>
+          <button onclick="logout()"
+            class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-red-600/80 text-white text-xs font-medium transition flex items-center gap-1.5 border border-white/10">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      
+      <!-- Statistik Ringkas -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 text-idx-blue flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Total Pegawai</p>
+            <h3 id="stat-total" class="text-2xl font-extrabold text-slate-800">52</h3>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Pegawai Tetap</p>
+            <h3 id="stat-tetap" class="text-2xl font-extrabold text-slate-800">0</h3>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Kontrak & Magang</p>
+            <h3 id="stat-kontrak" class="text-2xl font-extrabold text-slate-800">0</h3>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500">Divisi / Kategori</p>
+            <h3 class="text-2xl font-extrabold text-slate-800">5</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar Aksi & Filter -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Direktori & Data Kepegawaian IDX NTT</h2>
+            <p class="text-xs text-slate-500">Data otomatis diurutkan berdasarkan abjad nama (A–Z) dan dikelompokkan per divisi/jabatan.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openModal()"
+              class="px-4 py-2.5 rounded-xl bg-idx-blue hover:bg-idx-navy text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Tambah Pegawai</span>
+            </button>
+
+            <button onclick="exportToPDF()"
+              class="px-4 py-2.5 rounded-xl bg-idx-red hover:bg-red-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Ekspor Laporan PDF</span>
+            </button>
+
+            <button onclick="resetDefaultData()" title="Kembalikan 52 data awal"
+              class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition flex items-center gap-1.5 border border-slate-200">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Reset Data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Baris Pencarian & Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+          <!-- Search -->
+          <div class="lg:col-span-4 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+            <input type="text" id="search-input" oninput="renderEmployees()" placeholder="Cari nama pegawai atau NIP..."
+              class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue" />
+          </div>
+
+          <!-- Filter Divisi -->
+          <div class="lg:col-span-3">
+            <select id="filter-divisi" onchange="renderEmployees()"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-idx-blue">
+              <option value="ALL">Semua Kategori Divisi</option>
+              <option value="Pimpinan">1. Pimpinan</option>
+              <option value="Edukasi & Literasi">2. Edukasi & Literasi Pasar Modal</option>
+              <option value="Pengembangan Pasar">3. Pengembangan Pasar & Emiten</option>
+              <option value="Operasional & IT">4. Operasional, Pengawasan & IT</option>
+              <option value="Umum & Administrasi">5. Umum, SDM & Administrasi</option>
+            </select>
+          </div>
+
+          <!-- Filter Status -->
+          <div class="lg:col-span-2">
+            <select id="filter-status" onchange="renderEmployees()"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-idx-blue">
+              <option value="ALL">Semua Status</option>
+              <option value="Tetap">Pegawai Tetap</option>
+              <option value="Kontrak">Pegawai Kontrak</option>
+              <option value="Magang">Magang / OJT</option>
+            </select>
+          </div>
+
+          <!-- Mode Tampilan -->
+          <div class="lg:col-span-3 flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="btn-mode-table" onclick="setViewMode('table')"
+              class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>Tabel A–Z</span>
+            </button>
+            <button id="btn-mode-group" onclick="setViewMode('group')"
+              class="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span>Per Kategori</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container Data Pegawai -->
+      <div id="employees-container" class="space-y-6"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+        <p>© 2026 PT Bursa Efek Indonesia — Kantor Perwakilan Nusa Tenggara Timur (Kupang).</p>
+        <p>Data tersimpan secara lokal di browser & siap ekspor laporan PDF.</p>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== MODAL TAMBAH / EDIT PEGAWAI ==================== -->
+  <div id="employee-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 animate-fade-in">
+      <div class="bg-idx-navy px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-5 h-5 text-idx-gold"></i>
+          <h3 id="modal-title" class="font-bold text-sm">Tambah Pegawai Baru IDX NTT</h3>
+        </div>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="employee-form" class="p-6 space-y-4">
+        <input type="hidden" id="emp-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Pegawai *</label>
+            <input type="text" id="emp-nip" required placeholder="Contoh: IDX-NTT-053"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Kepegawaian *</label>
+            <select id="emp-status" required
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-idx-blue">
+              <option value="Tetap">Pegawai Tetap</option>
+              <option value="Kontrak">Pegawai Kontrak</option>
+              <option value="Magang">Magang / OJT</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar *</label>
+          <input type="text" id="emp-nama" required placeholder="Contoh: Yohanis Rihi, S.E."
+            class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue" />
+          <p class="text-[11px] text-slate-400 mt-1">Otomatis diurutkan sesuai abjad (A–Z) setelah disimpan.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Divisi *</label>
+            <select id="emp-divisi" required
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-idx-blue">
+              <option value="Pimpinan">Pimpinan</option>
+              <option value="Edukasi & Literasi">Edukasi & Literasi</option>
+              <option value="Pengembangan Pasar">Pengembangan Pasar</option>
+              <option value="Operasional & IT">Operasional & IT</option>
+              <option value="Umum & Administrasi">Umum & Administrasi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan *</label>
+            <input type="text" id="emp-jabatan" required placeholder="Contoh: Staf Edukasi Pasar Modal"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pendidikan Terakhir *</label>
+            <select id="emp-pendidikan" required
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-idx-blue">
+              <option value="S2 Manajemen">S2 Manajemen</option>
+              <option value="S2 Keuangan">S2 Keuangan</option>
+              <option value="S1 Ekonomi">S1 Ekonomi</option>
+              <option value="S1 Akuntansi">S1 Akuntansi</option>
+              <option value="S1 Teknologi Informasi">S1 Teknologi Informasi</option>
+              <option value="S1 Ilmu Komunikasi">S1 Ilmu Komunikasi</option>
+              <option value="S1 Hukum">S1 Hukum</option>
+              <option value="D3 Administrasi">D3 Administrasi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Penempatan *</label>
+            <input type="text" id="emp-unit" required value="KP IDX NTT - Kupang"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-idx-blue" />
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Batal
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-idx-blue hover:bg-idx-navy text-white text-xs font-semibold shadow transition flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span>Simpan Pegawai</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // 52 Data Awal Pegawai PT Bursa Efek Indonesia - Kantor Perwakilan NTT (Kupang)
+    const INITIAL_EMPLOYEES = [
+      { id: 1, nip: "IDX-NTT-001", nama: "Adelheid M. Kelen, S.E., M.M.", divisi: "Pimpinan", jabatan: "Kepala Kantor Perwakilan IDX NTT", status: "Tetap", pendidikan: "S2 Manajemen", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 2, nip: "IDX-NTT-002", nama: "Adrianus L. Tefa, S.Kom.", divisi: "Operasional & IT", jabatan: "Senior IT & Network Specialist", status: "Tetap", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 3, nip: "IDX-NTT-003", nama: "Agnes D. Ratu, S.Ak.", divisi: "Umum & Administrasi", jabatan: "Koordinator Keuangan & Anggaran", status: "Tetap", pendidikan: "S1 Akuntansi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 4, nip: "IDX-NTT-004", nama: "Albertus N. Bria, S.E.", divisi: "Pengembangan Pasar", jabatan: "Analis Pengembangan Emiten Daerah", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 5, nip: "IDX-NTT-005", nama: "Anastasia B. Sogen, S.I.Kom.", divisi: "Edukasi & Literasi", jabatan: "Trainer Sekolah Pasar Modal (SPM)", status: "Tetap", pendidikan: "S1 Ilmu Komunikasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 6, nip: "IDX-NTT-006", nama: "Andreas K. Liem, S.E.", divisi: "Pengembangan Pasar", jabatan: "Relationship Officer Anggota Bursa", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 7, nip: "IDX-NTT-007", nama: "Angela M. Fanggidae, S.H.", divisi: "Operasional & IT", jabatan: "Staf Kepatuhan & Pengawasan Transaksi", status: "Tetap", pendidikan: "S1 Hukum", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 8, nip: "IDX-NTT-008", nama: "Antonius P. Djawa, S.E.", divisi: "Edukasi & Literasi", jabatan: "Koordinator Galeri Investasi BEI", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 9, nip: "IDX-NTT-009", nama: "Beatrix N. Lado, A.Md.", divisi: "Umum & Administrasi", jabatan: "Staf Administrasi & Kesekretariatan", status: "Tetap", pendidikan: "D3 Administrasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 10, nip: "IDX-NTT-010", nama: "Benediktus W. Kleden, S.Kom.", divisi: "Operasional & IT", jabatan: "Staf Infrastruktur Sistem Perdagangan", status: "Tetap", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 11, nip: "IDX-NTT-011", nama: "Bernadetha O. Tukan, S.E.", divisi: "Edukasi & Literasi", jabatan: "Staf Literasi Inklusi Keuangan", status: "Kontrak", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 12, nip: "IDX-NTT-012", nama: "Bonifasius R. Neno, S.E.", divisi: "Pengembangan Pasar", jabatan: "Staf Riset Potensi IPO Daerah", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 13, nip: "IDX-NTT-013", nama: "Carolina S. Manafe, S.I.Kom.", divisi: "Edukasi & Literasi", jabatan: "Staf Publikasi & Media Sosial IDX NTT", status: "Kontrak", pendidikan: "S1 Ilmu Komunikasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 14, nip: "IDX-NTT-014", nama: "Christian Y. Bolla, S.E., M.Fin.", divisi: "Pimpinan", jabatan: "Deputi Kepala Kantor Perwakilan", status: "Tetap", pendidikan: "S2 Keuangan", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 15, nip: "IDX-NTT-015", nama: "Clara M. Hurek, S.Ak.", divisi: "Umum & Administrasi", jabatan: "Staf Pembukuan & Perpajakan", status: "Tetap", pendidikan: "S1 Akuntansi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 16, nip: "IDX-NTT-016", nama: "Cornelis D. Hanas, S.E.", divisi: "Pengembangan Pasar", jabatan: "Koordinator Kemitraan Perusahaan", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 17, nip: "IDX-NTT-017", nama: "Damianus F. Seran, S.Kom.", divisi: "Operasional & IT", jabatan: "Staf Dukungan Teknis & Helpdesk", status: "Kontrak", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 18, nip: "IDX-NTT-018", nama: "Debora K. Rihi, S.E.", divisi: "Edukasi & Literasi", jabatan: "Trainer Pasar Modal Syariah", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 19, nip: "IDX-NTT-019", nama: "Dionisius T. Moat, S.H.", divisi: "Umum & Administrasi", jabatan: "Staf Legal & Pengadaan Barang", status: "Tetap", pendidikan: "S1 Hukum", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 20, nip: "IDX-NTT-020", nama: "Dominggus A. Ndolu, S.E.", divisi: "Pengembangan Pasar", jabatan: "Analis Data Investor Ritel NTT", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 21, nip: "IDX-NTT-021", nama: "Elisabeth N. Sikka, S.Psi.", divisi: "Umum & Administrasi", jabatan: "Staf Sumber Daya Manusia (HR)", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 22, nip: "IDX-NTT-022", nama: "Emanuel R. Lomi, S.E.", divisi: "Edukasi & Literasi", jabatan: "Staf Pembinaan KSPM Kampus", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 23, nip: "IDX-NTT-023", nama: "Emiliana P. Watu, A.Md.", divisi: "Umum & Administrasi", jabatan: "Resepsionis & Layanan Informasi", status: "Kontrak", pendidikan: "D3 Administrasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 24, nip: "IDX-NTT-024", nama: "Fabianus G. Kotta, S.Kom.", divisi: "Operasional & IT", jabatan: "Staf Keamanan Data & Jaringan", status: "Tetap", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 25, nip: "IDX-NTT-025", nama: "Felisitas M. Bara, S.E.", divisi: "Edukasi & Literasi", jabatan: "Koordinator Edukasi Kabupaten/Kota", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 26, nip: "IDX-NTT-026", nama: "Ferdinandus L. Taka, S.E.", divisi: "Pengembangan Pasar", jabatan: "Staf Pengembangan Investor Institusi", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 27, nip: "IDX-NTT-027", nama: "Florentina D. Mau, S.Ak.", divisi: "Operasional & IT", jabatan: "Staf Pelaporan Operasional Cabang", status: "Tetap", pendidikan: "S1 Akuntansi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 28, nip: "IDX-NTT-028", nama: "Fransiskus X. Nggadas, S.E., M.M.", divisi: "Pimpinan", jabatan: "Kepala Unit Edukasi & Pengembangan", status: "Tetap", pendidikan: "S2 Manajemen", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 29, nip: "IDX-NTT-029", nama: "Gabriela R. Pello, S.I.Kom.", divisi: "Edukasi & Literasi", jabatan: "Staf Event & Seminar Pasar Modal", status: "Kontrak", pendidikan: "S1 Ilmu Komunikasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 30, nip: "IDX-NTT-030", nama: "Gregorius B. Leto, S.E.", divisi: "Pengembangan Pasar", jabatan: "Staf Inkubator Bisnis & UMKM", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 31, nip: "IDX-NTT-031", nama: "Helena K. Dethan, S.E.", divisi: "Umum & Administrasi", jabatan: "Staf Logistik & Aset Kantor", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 32, nip: "IDX-NTT-032", nama: "Hendrikus M. Wora, S.Kom.", divisi: "Operasional & IT", jabatan: "Administrator Database Kepegawaian", status: "Tetap", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 33, nip: "IDX-NTT-033", nama: "Ignasius P. Riwu, S.E.", divisi: "Edukasi & Literasi", jabatan: "Staf Galeri Investasi Digital", status: "Magang", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 34, nip: "IDX-NTT-034", nama: "Imelda T. Kase, S.Ak.", divisi: "Umum & Administrasi", jabatan: "Staf Verifikasi SPJ Kegiatan", status: "Tetap", pendidikan: "S1 Akuntansi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 35, nip: "IDX-NTT-035", nama: "Ireneus D. Bali, S.E.", divisi: "Pengembangan Pasar", jabatan: "Staf Pemantauan Kinerja Emiten", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 36, nip: "IDX-NTT-036", nama: "Johanes B. Lelu, S.H.", divisi: "Operasional & IT", jabatan: "Staf Regulasi & Tata Kelola", status: "Tetap", pendidikan: "S1 Hukum", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 37, nip: "IDX-NTT-037", nama: "Josefina M. Taneo, S.E.", divisi: "Edukasi & Literasi", jabatan: "Trainer Investasi Reksa Dana & Saham", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 38, nip: "IDX-NTT-038", nama: "Katarina N. Bura, A.Md.", divisi: "Umum & Administrasi", jabatan: "Staf Arsip & Dokumentasi", status: "Kontrak", pendidikan: "D3 Administrasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 39, nip: "IDX-NTT-039", nama: "Kornelis S. Modok, S.E.", divisi: "Pengembangan Pasar", jabatan: "Staf Kerjasama Pemerintah Daerah", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 40, nip: "IDX-NTT-040", nama: "Laurentius K. Pati, S.Kom.", divisi: "Operasional & IT", jabatan: "Staf Pemeliharaan Perangkat Bursa", status: "Tetap", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 41, nip: "IDX-NTT-041", nama: "Magdalena R. Djami, S.E.", divisi: "Edukasi & Literasi", jabatan: "Staf Edukasi Komunitas & ASN", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 42, nip: "IDX-NTT-042", nama: "Marcelinus T. Nofu, S.E.", divisi: "Pengembangan Pasar", jabatan: "Analis Pertumbuhan SID Wilayah", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 43, nip: "IDX-NTT-043", nama: "Maria Goreti L. Seda, S.E., M.M.", divisi: "Pimpinan", jabatan: "Kepala Unit Operasional & Umum", status: "Tetap", pendidikan: "S2 Manajemen", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 44, nip: "IDX-NTT-044", nama: "Markus D. Kolo, S.Kom.", divisi: "Operasional & IT", jabatan: "Staf Dukungan Aplikasi Pelaporan", status: "Magang", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 45, nip: "IDX-NTT-045", nama: "Melania B. Lema, S.I.Kom.", divisi: "Edukasi & Literasi", jabatan: "Staf Konten Kreatif Literasi Keuangan", status: "Kontrak", pendidikan: "S1 Ilmu Komunikasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 46, nip: "IDX-NTT-046", nama: "Nikolaus P. Tena, S.E.", divisi: "Umum & Administrasi", jabatan: "Koordinator Rumah Tangga Kantor", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 47, nip: "IDX-NTT-047", nama: "Oktavianus R. Woda, S.Ak.", divisi: "Operasional & IT", jabatan: "Staf Audit Internal Cabang", status: "Tetap", pendidikan: "S1 Akuntansi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 48, nip: "IDX-NTT-048", nama: "Paulus M. Hina, S.E.", divisi: "Pengembangan Pasar", jabatan: "Staf Koordinasi Sekuritas Mitra", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 49, nip: "IDX-NTT-049", nama: "Regina K. Nalle, S.E.", divisi: "Edukasi & Literasi", jabatan: "Staf Administrasi Galeri Investasi", status: "Tetap", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 50, nip: "IDX-NTT-050", nama: "Sebastianus L. Dapa, S.Kom.", divisi: "Operasional & IT", jabatan: "Staf Monitoring Sistem Informasi", status: "Tetap", pendidikan: "S1 Teknologi Informasi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 51, nip: "IDX-NTT-051", nama: "Theresia N. Bani, S.Ak.", divisi: "Umum & Administrasi", jabatan: "Staf Kas & Operasional Harian", status: "Tetap", pendidikan: "S1 Akuntansi", unit: "KP IDX NTT - Kupang", isNew: false },
+      { id: 52, nip: "IDX-NTT-052", nama: "Yohanes V. Kofi, S.E.", divisi: "Edukasi & Literasi", jabatan: "Duta Pasar Modal IDX NTT", status: "Magang", pendidikan: "S1 Ekonomi", unit: "KP IDX NTT - Kupang", isNew: false }
+    ];
+
+    const STORAGE_KEY = 'simpeg_idx_ntt_employees_v1';
+    const AUTH_KEY = 'simpeg_idx_ntt_logged_in';
+    let employees = [];
+    let viewMode = 'table'; // 'table' atau 'group'
+
+    // Inisialisasi Aplikasi
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadEmployees();
+      checkAuth();
+    });
+
+    // Load & Simpan Data ke LocalStorage
+    function loadEmployees() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        employees = JSON.parse(saved);
+      } else {
+        employees = [...INITIAL_EMPLOYEES];
+        saveEmployees();
+      }
+      sortEmployeesAlphabetically();
+    }
+
+    function saveEmployees() {
+      sortEmployeesAlphabetically();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
+      updateStats();
+    }
+
+    // Urutkan Nama Sesuai Abjad (A-Z)
+    function sortEmployeesAlphabetically() {
+      employees.sort((a, b) => a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }));
+    }
+
+    // Sistem Login & Logout
+    function checkAuth() {
+      const isLoggedIn = sessionStorage.getItem(AUTH_KEY) === 'true';
+      if (isLoggedIn) {
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        updateStats();
+        renderEmployees();
+      } else {
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('dashboard-view').classList.add('hidden');
+      }
+    }
+
+    function fillDemoCredentials() {
+      document.getElementById('username').value = 'admin';
+      document.getElementById('password').value = 'idxntt2026';
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+
+      if ((user === 'admin' && pass === 'idxntt2026') || (user !== '' && pass === '123456')) {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        document.getElementById('login-error').classList.add('hidden');
+        checkAuth();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      checkAuth();
+    }
+
+    // Update Statistik Dashboard
+    function updateStats() {
+      document.getElementById('stat-total').textContent = employees.length;
+      document.getElementById('stat-tetap').textContent = employees.filter(e => e.status === 'Tetap').length;
+      document.getElementById('stat-kontrak').textContent = employees.filter(e => e.status !== 'Tetap').length;
+    }
+
+    // Ganti Mode Tampilan (Tabel A-Z vs Kelompok Kategori)
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnTable = document.getElementById('btn-mode-table');
+      const btnGroup = document.getElementById('btn-mode-group');
+
+      if (mode === 'table') {
+        btnTable.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5';
+        btnGroup.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      } else {
+        btnGroup.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5';
+        btnTable.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      }
+      renderEmployees();
+    }
+
+    // Filter Data Pegawai
+    function getFilteredEmployees() {
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const divisi = document.getElementById('filter-divisi').value;
+      const status = document.getElementById('filter-status').value;
+
+      return employees.filter(emp => {
+        const matchSearch = emp.nama.toLowerCase().includes(search) ||
+                            emp.nip.toLowerCase().includes(search) ||
+                            emp.jabatan.toLowerCase().includes(search);
+        const matchDivisi = divisi === 'ALL' || emp.divisi === divisi;
+        const matchStatus = status === 'ALL' || emp.status === status;
+        return matchSearch && matchDivisi && matchStatus;
+      });
+    }
+
+    // Render Tabel / Kelompok Pegawai
+    function renderEmployees() {
+      const container = document.getElementById('employees-container');
+      const filtered = getFilteredEmployees();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+            <h3 class="text-sm font-bold text-slate-700">Data pegawai tidak ditemukan</h3>
+            <p class="text-xs text-slate-500 mt-1">Coba ubah kata kunci pencarian atau filter divisi.</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      if (viewMode === 'table') {
+        container.innerHTML = createTableHTML(filtered, 'Daftar Seluruh Pegawai IDX NTT (Urut Abjad A–Z)');
+      } else {
+        const divisions = ['Pimpinan', 'Edukasi & Literasi', 'Pengembangan Pasar', 'Operasional & IT', 'Umum & Administrasi'];
+        let html = '';
+        divisions.forEach(div => {
+          const groupData = filtered.filter(e => e.divisi === div);
+          if (groupData.length > 0) {
+            html += createTableHTML(groupData, `Divisi: ${div} (${groupData.length} Pegawai)`);
+          }
+        });
+        container.innerHTML = html;
+      }
+      lucide.createIcons();
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Tetap') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Tetap</span>';
+      if (status === 'Kontrak') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Kontrak</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Magang</span>';
+    }
+
+    function createTableHTML(dataList, title) {
+      const rows = dataList.map((emp, idx) => `
+        <tr class="hover:bg-slate-50/90 transition border-b border-slate-100 last:border-none">
+          <td class="px-4 py-3 text-xs font-medium text-slate-500">${idx + 1}</td>
+          <td class="px-4 py-3 text-xs font-mono font-semibold text-idx-blue">${emp.nip}</td>
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800">${emp.nama}</span>
+              ${emp.isNew ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-blue-100 text-idx-blue rounded">BARU</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-400">${emp.pendidikan} • ${emp.unit}</p>
+          </td>
+          <td class="px-4 py-3 text-xs font-medium text-slate-700">${emp.jabatan}</td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/70">${emp.divisi}</span>
+          </td>
+          <td class="px-4 py-3">${getStatusBadge(emp.status)}</td>
+          <td class="px-4 py-3 text-right">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="editEmployee(${emp.id})" title="Edit Pegawai"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-idx-blue hover:bg-blue-50 transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteEmployee(${emp.id})" title="Hapus Pegawai"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/70 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-idx-navy">${title}</h3>
+            <span class="text-[11px] font-semibold text-slate-500">Menampilkan ${dataList.length} data</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-white border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="px-4 py-3 w-12">No</th>
+                  <th class="px-4 py-3">NIP</th>
+                  <th class="px-4 py-3">Nama Lengkap (A–Z)</th>
+                  <th class="px-4 py-3">Jabatan</th>
+                  <th class="px-4 py-3">Kategori Divisi</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // Modal Tambah / Edit Pegawai
+    function openModal(emp = null) {
+      const modal = document.getElementById('employee-modal');
+      const form = document.getElementById('employee-form');
+      form.reset();
+
+      if (emp) {
+        document.getElementById('modal-title').textContent = 'Edit Data Pegawai IDX NTT';
+        document.getElementById('emp-id').value = emp.id;
+        document.getElementById('emp-nip').value = emp.nip;
+        document.getElementById('emp-nama').value = emp.nama;
+        document.getElementById('emp-divisi').value = emp.divisi;
+        document.getElementById('emp-jabatan').value = emp.jabatan;
+        document.getElementById('emp-status').value = emp.status;
+        document.getElementById('emp-pendidikan').value = emp.pendidikan;
+        document.getElementById('emp-unit').value = emp.unit;
+      } else {
+        document.getElementById('modal-title').textContent = 'Tambah Pegawai Baru IDX NTT';
+        document.getElementById('emp-id').value = '';
+        const nextNum = String(employees.length + 1).padStart(3, '0');
+        document.getElementById('emp-nip').value = `IDX-NTT-${nextNum}`;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('employee-modal').classList.add('hidden');
+    }
+
+    document.getElementById('employee-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('emp-id').value;
+      const empData = {
+        id: id ? Number(id) : Date.now(),
+        nip: document.getElementById('emp-nip').value.trim(),
+        nama: document.getElementById('emp-nama').value.trim(),
+        divisi: document.getElementById('emp-divisi').value,
+        jabatan: document.getElementById('emp-jabatan').value.trim(),
+        status: document.getElementById('emp-status').value,
+        pendidikan: document.getElementById('emp-pendidikan').value,
+        unit: document.getElementById('emp-unit').value.trim(),
+        isNew: id ? employees.find(x => x.id === Number(id))?.isNew || false : true
+      };
+
+      if (id) {
+        const index = employees.findIndex(x => x.id === Number(id));
+        if (index !== -1) employees[index] = empData;
+      } else {
+        employees.push(empData);
+      }
+
+      saveEmployees();
+      renderEmployees();
+      closeModal();
+    });
+
+    function editEmployee(id) {
+      const emp = employees.find(e => e.id === id);
+      if (emp) openModal(emp);
+    }
+
+    function deleteEmployee(id) {
+      if (confirm('Yakin ingin menghapus data pegawai ini?')) {
+        employees = employees.filter(e => e.id !== id);
+        saveEmployees();
+        renderEmployees();
+      }
+    }
+
+    function resetDefaultData() {
+      if (confirm('Kembalikan data ke 52 pegawai awal IDX NTT? Data tambahan akan dihapus.')) {
+        employees = [...INITIAL_EMPLOYEES];
+        saveEmployees();
+        renderEmployees();
+      }
+    }
+
+    // ==================== EKSPOR LAPORAN PDF RESMI ====================
+    function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      // Pastikan data terurut A-Z terbaru (termasuk pegawai baru yang ditambahkan)
+      sortEmployeesAlphabetically();
+      const dataToExport = getFilteredEmployees();
+
+      // Kop Surat Resmi PT Bursa Efek Indonesia
+      doc.setFillColor(10, 37, 64); // IDX Navy
+      doc.rect(0, 0, 210, 34, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('PT BURSA EFEK INDONESIA (INDONESIA STOCK EXCHANGE)', 14, 13);
+
+      doc.setTextColor(212, 175, 55); // IDX Gold
+      doc.setFontSize(10);
+      doc.text('KANTOR PERWAKILAN NUSA TENGGARA TIMUR (KUPANG)', 14, 19.5);
+
+      doc.setTextColor(220, 230, 240);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text('Jl. Frans Seda No. 88, Fatululi, Kec. Oebobo, Kota Kupang, NTT | Telp: (0380) 8430123 | www.idx.co.id', 14, 26);
+
+      // Judul Laporan
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('LAPORAN DATA KEPEGAWAIAN (URUT ABJAD A-Z)', 14, 43);
+
+      const today = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      const newCount = dataToExport.filter(e => e.isNew).length;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Tanggal Cetak: ${today}`, 14, 49);
+      doc.text(`Total Pegawai Tercetak: ${dataToExport.length} Orang (Termasuk ${newCount} Pegawai Baru Ditambahkan)`, 14, 54);
+
+      // Susun Baris Tabel PDF
+      const tableBody = dataToExport.map((emp, index) => [
+        index + 1,
+        emp.nip,
+        emp.isNew ? `${emp.nama} [BARU]` : emp.nama,
+        emp.divisi,
+        emp.jabatan,
+        emp.status
+      ]);
+
+      doc.autoTable({
+        startY: 59,
+        head: [['No', 'NIP', 'Nama Lengkap (A-Z)', 'Kategori Divisi', 'Jabatan', 'Status']],
+        body: tableBody,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: 7.5,
+          cellPadding: 2.2,
+          textColor: [30, 41, 59]
+        },
+        headStyles: {
+          fillColor: [0, 82, 155], // IDX Blue
+          textColor: [255, 255, 255],
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+          fillColor: [248, 250, 252]
+        },
+        columnStyles: {
+          0: { cellWidth: 9, halign: 'center' },
+          1: { cellWidth: 24 },
+          2: { cellWidth: 48, fontStyle: 'bold' },
+          3: { cellWidth: 34 },
+          4: { cellWidth: 48 },
+          5: { cellWidth: 19, halign: 'center' }
+        },
+        didParseCell: function (data) {
+          // Sorot baris pegawai baru di PDF
+          if (data.section === 'body') {
+            const rawRow = dataToExport[data.row.index];
+            if (rawRow && rawRow.isNew) {
+              data.cell.styles.fillColor = [235, 245, 255];
+            }
+          }
+        }
+      });
+
+      // Kolom Tanda Tangan di Halaman Terakhir
+      const finalY = doc.lastAutoTable.finalY + 12;
+      if (finalY < 265) {
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text(`Kupang, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, 135, finalY);
+        doc.text('Mengetahui,', 135, finalY + 5);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Kepala Kantor Perwakilan IDX NTT', 135, finalY + 10);
+        doc.text('Adelheid M. Kelen, S.E., M.M.', 135, finalY + 28);
+        doc.setFont('helvetica', 'normal');
+        doc.text('NIP. IDX-NTT-001', 135, finalY + 32.5);
+      }
+
+      doc.save(`Laporan_Kepegawaian_IDX_NTT_${new Date().toISOString().slice(0, 10)}.pdf`);
+    }
+  </script>
+</body>
+</html>
