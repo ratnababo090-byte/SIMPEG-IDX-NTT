@@ -280,15 +280,15 @@
 
           <!-- Mode Tampilan -->
           <div class="lg:col-span-3 flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <button id="btn-mode-table" onclick="setViewMode('table')"
-              class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5">
-              <i data-lucide="list" class="w-3.5 h-3.5"></i>
-              <span>Tabel A–Z</span>
-            </button>
             <button id="btn-mode-group" onclick="setViewMode('group')"
-              class="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+              class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5">
               <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
               <span>Per Kategori</span>
+            </button>
+            <button id="btn-mode-table" onclick="setViewMode('table')"
+              class="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>Tabel A–Z</span>
             </button>
           </div>
         </div>
@@ -465,7 +465,7 @@
     const STORAGE_KEY = 'simpeg_idx_ntt_employees_v1';
     const AUTH_KEY = 'simpeg_idx_ntt_logged_in';
     let employees = [];
-    let viewMode = 'table'; // 'table' atau 'group'
+    let viewMode = 'group'; // Default dikelompokkan per kategori divisi
 
     // Inisialisasi Aplikasi
     document.addEventListener('DOMContentLoaded', () => {
@@ -543,18 +543,18 @@
       document.getElementById('stat-kontrak').textContent = employees.filter(e => e.status !== 'Tetap').length;
     }
 
-    // Ganti Mode Tampilan (Tabel A-Z vs Kelompok Kategori)
+    // Ganti Mode Tampilan (Kelompok Kategori vs Tabel A-Z)
     function setViewMode(mode) {
       viewMode = mode;
       const btnTable = document.getElementById('btn-mode-table');
       const btnGroup = document.getElementById('btn-mode-group');
 
-      if (mode === 'table') {
-        btnTable.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5';
-        btnGroup.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
-      } else {
+      if (mode === 'group') {
         btnGroup.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5';
         btnTable.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      } else {
+        btnTable.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-idx-navy shadow-sm transition flex items-center justify-center gap-1.5';
+        btnGroup.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
       }
       renderEmployees();
     }
@@ -573,6 +573,25 @@
         const matchStatus = status === 'ALL' || emp.status === status;
         return matchSearch && matchDivisi && matchStatus;
       });
+    }
+
+    // Badge Warna Khusus per Kategori Divisi
+    function getDivisionBadge(divisi) {
+      const styles = {
+        'Pimpinan': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Edukasi & Literasi': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Pengembangan Pasar': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Operasional & IT': 'bg-purple-50 text-purple-700 border-purple-200',
+        'Umum & Administrasi': 'bg-slate-100 text-slate-700 border-slate-300'
+      };
+      const cls = styles[divisi] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border whitespace-nowrap ${cls}">${divisi}</span>`;
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Tetap') return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Tetap</span>';
+      if (status === 'Kontrak') return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">Kontrak</span>';
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">Magang</span>';
     }
 
     // Render Tabel / Kelompok Pegawai
@@ -594,12 +613,18 @@
       if (viewMode === 'table') {
         container.innerHTML = createTableHTML(filtered, 'Daftar Seluruh Pegawai IDX NTT (Urut Abjad A–Z)');
       } else {
-        const divisions = ['Pimpinan', 'Edukasi & Literasi', 'Pengembangan Pasar', 'Operasional & IT', 'Umum & Administrasi'];
+        const divisionMeta = [
+          { key: 'Pimpinan', label: '1. Kategori Divisi: Pimpinan' },
+          { key: 'Edukasi & Literasi', label: '2. Kategori Divisi: Edukasi & Literasi Pasar Modal' },
+          { key: 'Pengembangan Pasar', label: '3. Kategori Divisi: Pengembangan Pasar & Emiten' },
+          { key: 'Operasional & IT', label: '4. Kategori Divisi: Operasional, Pengawasan & IT' },
+          { key: 'Umum & Administrasi', label: '5. Kategori Divisi: Umum, SDM & Administrasi' }
+        ];
         let html = '';
-        divisions.forEach(div => {
-          const groupData = filtered.filter(e => e.divisi === div);
+        divisionMeta.forEach(item => {
+          const groupData = filtered.filter(e => e.divisi === item.key);
           if (groupData.length > 0) {
-            html += createTableHTML(groupData, `Divisi: ${div} (${groupData.length} Pegawai)`);
+            html += createTableHTML(groupData, `${item.label} (${groupData.length} Pegawai)`);
           }
         });
         container.innerHTML = html;
@@ -607,30 +632,26 @@
       lucide.createIcons();
     }
 
-    function getStatusBadge(status) {
-      if (status === 'Tetap') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Tetap</span>';
-      if (status === 'Kontrak') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Kontrak</span>';
-      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Magang</span>';
-    }
-
     function createTableHTML(dataList, title) {
       const rows = dataList.map((emp, idx) => `
         <tr class="hover:bg-slate-50/90 transition border-b border-slate-100 last:border-none">
-          <td class="px-4 py-3 text-xs font-medium text-slate-500">${idx + 1}</td>
-          <td class="px-4 py-3 text-xs font-mono font-semibold text-idx-blue">${emp.nip}</td>
-          <td class="px-4 py-3">
+          <td class="px-4 py-3.5 text-xs font-medium text-slate-500 align-middle">${idx + 1}</td>
+          <td class="px-4 py-3.5 text-xs font-mono font-semibold text-idx-blue whitespace-nowrap align-middle">${emp.nip}</td>
+          <td class="px-4 py-3.5 align-middle">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-slate-800">${emp.nama}</span>
               ${emp.isNew ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-blue-100 text-idx-blue rounded">BARU</span>' : ''}
             </div>
-            <p class="text-[11px] text-slate-400">${emp.pendidikan} • ${emp.unit}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${emp.pendidikan} • ${emp.unit}</p>
           </td>
-          <td class="px-4 py-3 text-xs font-medium text-slate-700">${emp.jabatan}</td>
-          <td class="px-4 py-3">
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/70">${emp.divisi}</span>
+          <td class="px-4 py-3.5 align-middle">
+            <p class="text-xs font-semibold text-slate-700 leading-snug">${emp.jabatan}</p>
           </td>
-          <td class="px-4 py-3">${getStatusBadge(emp.status)}</td>
-          <td class="px-4 py-3 text-right">
+          <td class="px-4 py-3.5 align-middle">
+            ${getDivisionBadge(emp.divisi)}
+          </td>
+          <td class="px-4 py-3.5 align-middle">${getStatusBadge(emp.status)}</td>
+          <td class="px-4 py-3.5 text-right align-middle whitespace-nowrap">
             <div class="inline-flex items-center gap-1">
               <button onclick="editEmployee(${emp.id})" title="Edit Pegawai"
                 class="p-1.5 rounded-lg text-slate-500 hover:text-idx-blue hover:bg-blue-50 transition">
@@ -647,21 +668,24 @@
 
       return `
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="px-5 py-3.5 bg-slate-50/80 border-b border-slate-200/70 flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-idx-navy">${title}</h3>
-            <span class="text-[11px] font-semibold text-slate-500">Menampilkan ${dataList.length} data</span>
+          <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-idx-blue"></span>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-idx-navy">${title}</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">${dataList.length} Pegawai</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full table-fixed text-left border-collapse">
               <thead>
                 <tr class="bg-white border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <th class="px-4 py-3 w-12">No</th>
-                  <th class="px-4 py-3">NIP</th>
-                  <th class="px-4 py-3">Nama Lengkap (A–Z)</th>
-                  <th class="px-4 py-3">Jabatan</th>
-                  <th class="px-4 py-3">Kategori Divisi</th>
-                  <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3 text-right">Aksi</th>
+                  <th class="px-4 py-3 w-32">NIP</th>
+                  <th class="px-4 py-3 w-64">Nama Lengkap (A–Z)</th>
+                  <th class="px-4 py-3 w-64">Jabatan</th>
+                  <th class="px-4 py-3 w-48">Kategori Divisi</th>
+                  <th class="px-4 py-3 w-24">Status</th>
+                  <th class="px-4 py-3 w-20 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody>${rows}</tbody>
